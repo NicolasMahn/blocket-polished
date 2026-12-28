@@ -24,5 +24,11 @@ for (const gaps of [[25 / 3, 50 / 3], [18, 18, 14], [1000 / 144]]) {
 }
 
 test('the game goes on where it was after a visit to another tab', () => {
-  assert.deepEqual(steps([1000 / 60, 60_000, 1000 / 60]), [1, 1, 1]);
+  const clock = new Clock(0);
+  clock.skipTo(60_000);
+  assert.equal(clock.stepsUntil(60_000 + 1000 / 60), 1);
+});
+
+test('a slow screen does not slow the game down much', () => {
+  assert.equal(sum(steps(Array.from({ length: 8 }, () => 125))), 48);
 });
