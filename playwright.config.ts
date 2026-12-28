@@ -1,0 +1,21 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const PORT = 4359;
+
+export default defineConfig({
+  testDir: 'tests',
+  fullyParallel: true,
+  workers: process.env.CI ? 2 : 4,
+  timeout: 20_000,
+  forbidOnly: Boolean(process.env.CI),
+  use: { baseURL: `http://127.0.0.1:${PORT}`, trace: 'retain-on-failure' },
+  projects: [
+    { name: 'chromium', use: { ...devices['Pixel 7'] } },
+    // WebKit needs system libraries that Playwright only installs on Ubuntu, so CI covers iPhones.
+    ...(process.env.CI ? [{ name: 'webkit', use: { ...devices['iPhone 14'] } }] : []),
+  ],
+  webServer: {
+    command: `npx vite preview --host 127.0.0.1 --port ${PORT} --strictPort`,
+    url: `http://127.0.0.1:${PORT}`,
+  },
+});

@@ -1,0 +1,30 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--surroundings);
+}
+
+body {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+
+  /* A finger on the field steers. It must not scroll, zoom or select anything. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The original window, smaller where the screen is. */
+canvas {
+  --available-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+
+  display: block;
+  width: min(500px, 100vw, var(--available-height) / 2);
+  aspect-ratio: 1 / 2;
+}
