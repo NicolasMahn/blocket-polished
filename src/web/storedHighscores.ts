@@ -8,7 +8,8 @@ let highscores: readonly Highscore[] = read() ?? FIRST_HIGHSCORES;
 export const readHighscores = () => highscores;
 
 export function saveScore(score: number) {
-  highscores = withScore(highscores, { date: localTime(new Date()), score });
+  // Another tab may have saved a score in the meantime.
+  highscores = withScore(read() ?? highscores, { date: localTime(new Date()), score });
   try {
     localStorage.setItem(KEY, JSON.stringify(highscores));
   } catch {

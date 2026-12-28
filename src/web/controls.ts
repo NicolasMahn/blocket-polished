@@ -41,8 +41,8 @@ export function listen(canvas: HTMLCanvasElement, currentScreen: () => Screen) {
     const screen = currentScreen();
     const buttons = screen.buttons.filter(
       (button) =>
-        Math.abs(x - button.x) <= button.width / 2 + margin &&
-        Math.abs(y - button.y) <= button.height / 2 + margin,
+        Math.abs(x - button.x) < button.width / 2 + margin &&
+        Math.abs(y - button.y) < button.height / 2 + margin,
     );
     if (buttons.length > 0) pressed = { screen, buttons };
     else if (touch) placeFinger(event);
@@ -81,8 +81,9 @@ export function listen(canvas: HTMLCanvasElement, currentScreen: () => Screen) {
     if (DIRECTIONS[event.key.toLowerCase()]) steer(0);
   });
 
-  // A page that loses the keyboard never hears that a key was let go.
+  // A page in the background never hears that a key or button was let go.
   addEventListener('blur', () => {
+    pressed = undefined;
     fingers.clear();
     steer(0);
   });

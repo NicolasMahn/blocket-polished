@@ -70,10 +70,18 @@ const play = (page: Page) => tap(page, 250, 400);
 test('a finger steers for as long as it is down', async ({ page }) => {
   await play(page);
   await playerAt(page, 245).toBe(true);
+  // A short touch, timed inside the page because the test itself is slower than the player.
+  await page.evaluate(async () => {
+    const touch = { pointerId: 7, pointerType: 'touch', clientX: innerWidth - 50, clientY: 400 };
+    dispatchEvent(new PointerEvent('pointerdown', touch));
+    await new Promise(requestAnimationFrame);
+    dispatchEvent(new PointerEvent('pointerup', touch));
+  });
+  // Long enough to reach the wall, had the finger stayed.
+  await page.waitForTimeout(700);
+  expect(await shows(page, 475, 95, PURPLE)).toBe(false);
   await finger(page, 'pointerdown', 400, 300);
   await playerAt(page, 475).toBe(true);
-  await finger(page, 'pointerup', 400, 300);
-  expect(await shows(page, 245, 95, PURPLE)).toBe(false);
 });
 
 test('the keyboard starts a round and steers', async ({ page }) => {

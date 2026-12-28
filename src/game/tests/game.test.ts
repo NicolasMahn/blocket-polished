@@ -8,6 +8,8 @@ import original from './original.json' with { type: 'json' };
 function recordedDice(seed: number): Dice {
   let state = seed;
   return (min, max) => {
+    // Python's dice refuse this, which is how the original crashed.
+    assert.ok(min <= max);
     state = (Math.imul(state, 1103515245) + 12345) & 0x7fffffff;
     return min + ((state >> 16) % (max - min + 1));
   };
