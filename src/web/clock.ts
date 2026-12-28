@@ -5,21 +5,17 @@ const LONGEST_GAP = 0.1;
 
 /** Turns the uneven times between pictures into whole steps of the game. */
 export class Clock {
-  private last: number;
+  private last: number | undefined;
   private waiting = 0;
 
-  constructor(now: number) {
-    this.last = now;
-  }
-
-  /** Leaves out the time up to `now`. */
-  skipTo(now: number) {
-    this.last = now;
+  /** Leaves out the time until the next picture. */
+  skip() {
+    this.last = undefined;
   }
 
   /** How many steps are due at `now`, in milliseconds. */
   stepsUntil(now: number): number {
-    const passed = (now - this.last) / 1000;
+    const passed = (now - (this.last ?? now)) / 1000;
     this.last = now;
     this.waiting += Math.min(passed, LONGEST_GAP);
 

@@ -4,8 +4,9 @@ import { Clock } from '../clock.ts';
 
 /** The steps of each picture, when the pictures are these milliseconds apart. */
 function steps(gaps: number[]): number[] {
-  const clock = new Clock(0);
+  const clock = new Clock();
   let now = 0;
+  clock.stepsUntil(now);
   return gaps.map((gap) => clock.stepsUntil((now += gap)));
 }
 
@@ -24,9 +25,12 @@ for (const gaps of [[25 / 3, 50 / 3], [18, 18, 14], [1000 / 144]]) {
 }
 
 test('the game goes on where it was after a visit to another tab', () => {
-  const clock = new Clock(0);
-  clock.skipTo(60_000);
-  assert.equal(clock.stepsUntil(60_000 + 1000 / 60), 1);
+  const clock = new Clock();
+  clock.stepsUntil(0);
+  clock.skip();
+  // However long the first picture takes, it shows the game as it was.
+  assert.equal(clock.stepsUntil(60_125), 0);
+  assert.equal(clock.stepsUntil(60_125 + 1000 / 60), 1);
 });
 
 test('a slow screen does not slow the game down much', () => {

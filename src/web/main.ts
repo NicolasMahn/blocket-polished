@@ -31,9 +31,9 @@ const app: App = {
 app.show(new Menu(app));
 listen(canvas, () => screen);
 
-const clock = new Clock(performance.now());
+const clock = new Clock();
 // After a visit to another tab, the game goes on where it was.
-document.addEventListener('visibilitychange', () => clock.skipTo(performance.now()));
+document.addEventListener('visibilitychange', () => clock.skip());
 requestAnimationFrame(function frame(now) {
   for (let steps = clock.stepsUntil(now); steps > 0; steps--) screen.step?.();
   painter.clear();
