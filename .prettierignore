@@ -1,0 +1,7 @@
+dist
+test-results
+playwright-report
+package-lock.json
+assets
+public
+src/game/tests/original.json

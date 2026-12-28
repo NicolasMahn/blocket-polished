@@ -1,0 +1,13 @@
+:8000 {
+	root /srv
+	header {
+		Cache-Control no-cache
+		# The game brings everything it needs. This keeps it that way.
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		Referrer-Policy no-referrer
+		X-Content-Type-Options nosniff
+	}
+	# Their names change with their content.
+	header /assets/* Cache-Control "public, max-age=31536000, immutable"
+	file_server
+}
