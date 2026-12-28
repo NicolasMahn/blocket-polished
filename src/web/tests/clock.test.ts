@@ -12,7 +12,7 @@ function steps(gaps: number[]): number[] {
 const sum = (numbers: number[]) => numbers.reduce((total, number) => total + number, 0);
 
 test('a screen with 60 pictures a second shows one step in each, even if they are not on time', () => {
-  const gaps = Array.from({ length: 600 }, (_, i) => (i % 2 ? 16 : 17.3));
+  const gaps = Array.from({ length: 600 }, (_, i) => 1000 / 60 + (i % 2 ? -0.7 : 0.7));
   assert.ok(steps(gaps).every((count) => count === 1));
 });
 
