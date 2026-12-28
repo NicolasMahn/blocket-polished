@@ -16,12 +16,12 @@ export class Clock {
   stepsUntil(now: number): number {
     const passed = (now - this.last) / 1000;
     this.last = now;
-    // Screens with 60 pictures a second are never exactly on time. One step for each looks smooth.
-    const onTime = Math.abs(passed - STEP) < STEP / 10;
-    this.waiting += onTime || passed > LONGEST_GAP ? STEP : passed;
+    this.waiting += passed > LONGEST_GAP ? STEP : passed;
 
-    let steps = 0;
-    for (; this.waiting >= STEP; this.waiting -= STEP) steps++;
+    // Rounding, not cutting off: a screen with 60 pictures a second is never exactly on time, and
+    // would now and then get no step for one picture and two for the next.
+    const steps = Math.max(0, Math.round(this.waiting / STEP));
+    this.waiting -= steps * STEP;
     return steps;
   }
 }
