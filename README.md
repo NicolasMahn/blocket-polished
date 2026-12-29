@@ -18,7 +18,8 @@ npm run dev
 npm run check      # types, lint, formatting
 npm test           # the rules, step by step against the original
 npm run test:e2e   # the built game in a phone-sized browser
-npm run deploy     # checks, builds, ships, and confirms the new version answers
 ```
+
+Every merge to `main` goes live once its checks have passed. `gh workflow run CI --ref <branch>` puts a branch live to try it there, until the next merge.
 
 `src/game` holds the rules and knows nothing about the screen. `src/game/tests/original.json` was recorded from `Blocket.py`: twelve rounds with fixed dice. The rules have to repeat them exactly, so a change to how the game feels shows up there first.
