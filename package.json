@@ -11,6 +11,7 @@
     "build": "vite build",
     "test": "node --test \"src/**/*.test.ts\"",
     "test:e2e": "npm run build && playwright test",
+    "coverage": "node scripts/coverage.mjs",
     "lint": "eslint . && stylelint \"src/**/*.css\"",
     "format": "prettier --write .",
     "check": "tsc && npm run lint && prettier --check ."
@@ -23,6 +24,7 @@
     "@types/node": "^22.20.8",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
+    "monocart-coverage-reports": "^3.3.3",
     "prettier": "^3.10.3",
     "stylelint": "^18.3.0",
     "typescript": "^5.9.3",
