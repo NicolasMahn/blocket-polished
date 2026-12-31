@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './test';
 
 // The game is one canvas, so the tests look at its colours. Places are those of the field, 500 wide
 // and 1000 high, with y counting from the bottom.
@@ -109,7 +110,9 @@ test('a hit ends the round, and the score is still there after a reload', async 
 
   await page.reload();
   const best = await page.evaluate(
-    () => JSON.parse(localStorage.getItem('blocket.highscores') ?? '[]')[0].score,
+    () =>
+      (JSON.parse(localStorage.getItem('blocket.highscores') ?? '[]') as { score: number }[])[0]
+        ?.score,
   );
   expect(best).toBeGreaterThan(0);
 });
@@ -127,7 +130,56 @@ test('pause stops everything until it is pressed again', async ({ page }) => {
 });
 
 test('exit leads to all the games', async ({ page }) => {
-  await page.route('https://games.nicolas-mahn.de/', (route) => route.fulfill({ body: 'Games' }));
+  const games = 'https://games.nicolas-mahn.de/';
+  // An empty answer keeps the game open, because its coverage would be lost with it.
+  await page.route(games, (route) => route.fulfill({ status: 204 }));
+  const left = page.waitForRequest(
+    (request) => request.isNavigationRequest() && request.url() === games,
+  );
   await tap(page, 250, 300);
-  await expect(page).toHaveURL('https://games.nicolas-mahn.de/');
+  await left;
+});
+
+test('the highscores show the saved rounds and lead back to the menu', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'blocket.highscores',
+      JSON.stringify([{ date: '2020-10-19T11:41:30', score: 4321 }]),
+    );
+    // Text on a canvas cannot be read, only heard while it is drawn.
+    const written = new Set<string>();
+    // It is called with its context below.
+    // eslint-disable-next-line @typescript-eslint/unbound-method
+    const { fillText } = CanvasRenderingContext2D.prototype;
+    CanvasRenderingContext2D.prototype.fillText = function (text, ...where) {
+      written.add(text);
+      document.documentElement.dataset.written = [...written].join('|');
+      fillText.call(this, text, ...where);
+    };
+  });
+  await page.reload();
+  await expect.poll(() => shows(page, 250, 300, RED)).toBe(true);
+  await tap(page, 440, 980);
+  await expect(page.locator('html')).toHaveAttribute('data-written', /19\/10\/2020 11:41:30\|4321/);
+  await expect.poll(() => shows(page, 250, 300, RED)).toBe(false);
+  await tap(page, 440, 980);
+  await expect.poll(() => shows(page, 250, 300, RED)).toBe(true);
+});
+
+test('the music stops when it is muted and comes back', async ({ page }) => {
+  await page.evaluate(() => {
+    for (const name of ['play', 'pause'] as const) {
+      HTMLMediaElement.prototype[name] = () => {
+        document.documentElement.dataset.music = name;
+        return Promise.resolve();
+      };
+    }
+  });
+  const music = page.locator('html');
+  await play(page);
+  await expect(music).toHaveAttribute('data-music', 'play');
+  await tap(page, 240, 980);
+  await expect(music).toHaveAttribute('data-music', 'pause');
+  await tap(page, 240, 980);
+  await expect(music).toHaveAttribute('data-music', 'play');
 });
