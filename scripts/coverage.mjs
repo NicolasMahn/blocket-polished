@@ -28,10 +28,11 @@ const pathOf = (record) => /^SF:(.*)$/m.exec(record)?.[1];
 
 /** The lines where a function starts that never ran. */
 function unusedFunctions(record) {
-  const unused = new Set([...record.matchAll(/^FNDA:0,(.*)$/gm)].map(([, name]) => name));
-  return [...record.matchAll(/^FN:(\d+),(.*)$/gm)]
-    .filter(([, , name]) => unused.has(name))
-    .map(([, number]) => number);
+  // Both lists have the same order. The names repeat: two classes can each have a "step".
+  const calls = [...record.matchAll(/^FNDA:(\d+),/gm)].map(([, count]) => Number(count));
+  return [...record.matchAll(/^FN:(\d+),/gm)]
+    .map(([, number]) => number)
+    .filter((_, index) => calls[index] === 0);
 }
 
 /**

@@ -133,7 +133,9 @@ test('exit leads to all the games', async ({ page }) => {
   const games = 'https://games.nicolas-mahn.de/';
   // An empty answer keeps the game open, because its coverage would be lost with it.
   await page.route(games, (route) => route.fulfill({ status: 204 }));
-  const left = page.waitForRequest(games);
+  const left = page.waitForRequest(
+    (request) => request.isNavigationRequest() && request.url() === games,
+  );
   await tap(page, 250, 300);
   await left;
 });
