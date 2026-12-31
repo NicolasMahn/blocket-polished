@@ -130,9 +130,12 @@ test('pause stops everything until it is pressed again', async ({ page }) => {
 });
 
 test('exit leads to all the games', async ({ page }) => {
-  await page.route('https://games.nicolas-mahn.de/', (route) => route.fulfill({ body: 'Games' }));
+  const games = 'https://games.nicolas-mahn.de/';
+  // An empty answer keeps the game open, because its coverage would be lost with it.
+  await page.route(games, (route) => route.fulfill({ status: 204 }));
+  const left = page.waitForRequest(games);
   await tap(page, 250, 300);
-  await expect(page).toHaveURL('https://games.nicolas-mahn.de/');
+  await left;
 });
 
 test('the highscores show the saved rounds and lead back to the menu', async ({ page }) => {

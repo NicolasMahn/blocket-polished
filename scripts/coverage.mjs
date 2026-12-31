@@ -13,6 +13,7 @@ if (kind !== 'unit' && kind !== 'browsers') {
 
 const directory = resolve('coverage', kind);
 const pages = join(directory, 'pages');
+const lcov = join(directory, 'lcov.info');
 rmSync(directory, { recursive: true, force: true });
 
 function run(command, ...args) {
@@ -21,6 +22,31 @@ function run(command, ...args) {
     env: { ...process.env, COVERAGE: directory },
   });
   if (status !== 0) process.exit(status ?? 1);
+}
+
+const pathOf = (record) => /^SF:(.*)$/m.exec(record)?.[1];
+
+/** The lines where a function starts that never ran. */
+function unusedFunctions(record) {
+  const unused = new Set([...record.matchAll(/^FNDA:0,(.*)$/gm)].map(([, name]) => name));
+  return [...record.matchAll(/^FN:(\d+),(.*)$/gm)]
+    .filter(([, , name]) => unused.has(name))
+    .map(([, number]) => number);
+}
+
+/**
+ * Node calls a function on a single line reached once the line was loaded, and counts comments and
+ * blank lines too. Both would contradict what the browsers report about the same file.
+ */
+function readable(record) {
+  const path = pathOf(record);
+  if (!path) return [];
+  const source = readFileSync(path, 'utf8').split('\n');
+  const missed = new Set(unusedFunctions(record));
+  const lines = [...record.matchAll(/^DA:(\d+),(\d+)$/gm)]
+    .filter(([, number]) => !/^\s*($|\/\/|\/?\*)/.test(source[number - 1] ?? ''))
+    .map(([, number, hits]) => `DA:${number},${missed.has(number) ? 0 : hits}`);
+  return [[`SF:${path}`, ...lines, 'end_of_record\n'].join('\n')];
 }
 
 if (kind === 'unit') {
@@ -38,6 +64,8 @@ if (kind === 'unit') {
     `--test-reporter-destination=${join(directory, 'lcov.info')}`,
     'src/**/*.test.ts',
   );
+  const lines = readFileSync(lcov, 'utf8').split('end_of_record\n').flatMap(readable);
+  writeFileSync(lcov, lines.join(''));
   process.exit();
 }
 run('npm', 'run', 'test:e2e', '--', '--project=chromium');
@@ -63,14 +91,9 @@ await report.generate();
 // lcov.info knows which functions never ran, so the line where one starts counts as missed.
 // Branches are left out: they would mostly report fallbacks like `?? []`, which the compiler asks
 // for and which never happen.
-const lcov = join(directory, 'lcov.info');
 const missed = new Set();
 for (const record of readFileSync(lcov, 'utf8').split('end_of_record')) {
-  const path = /^SF:(.*)$/m.exec(record)?.[1];
-  const unused = new Set([...record.matchAll(/^FNDA:0,(.*)$/gm)].map(([, name]) => name));
-  for (const [, number, name] of record.matchAll(/^FN:(\d+),(.*)$/gm)) {
-    if (unused.has(name)) missed.add(`${path}:${number}`);
-  }
+  for (const number of unusedFunctions(record)) missed.add(`${pathOf(record)}:${number}`);
 }
 const { coverage } = JSON.parse(readFileSync(join(directory, 'codecov.json'), 'utf8'));
 const records = Object.entries(coverage).map(([path, lines]) => [

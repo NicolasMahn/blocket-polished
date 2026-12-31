@@ -6,7 +6,8 @@ export default defineConfig({
   testDir: 'tests',
   fullyParallel: true,
   workers: process.env.CI ? 2 : 4,
-  timeout: 20_000,
+  // GitHub's machines are sometimes four times slower than usual.
+  timeout: process.env.CI ? 60_000 : 20_000,
   forbidOnly: Boolean(process.env.CI),
   use: { baseURL: `http://127.0.0.1:${PORT}`, trace: 'retain-on-failure' },
   projects: [
